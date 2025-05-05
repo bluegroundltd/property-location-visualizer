@@ -1,0 +1,49 @@
+endpoints:
+  all:
+    path: /management
+    sensitive: false # make all management endpoints public until security is added
+micronaut:
+  application:
+    name: template
+  io:
+    watch:
+      paths: src/main
+      restart: true
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+      swagger-ui:
+        paths: classpath:META-INF/swagger/views/swagger-ui
+        mapping: /swagger-ui/**
+  security:
+    enabled: true
+---
+datasources:
+  default:
+    url: jdbc:postgresql://postgres:5432/template
+    driverClassName: org.postgresql.Driver
+    username: postgres
+    password: postgres_pass
+    dialect: POSTGRES
+jpa:
+  default:
+    packages-to-scan:
+      - 'com.blueground.app'
+tracing:
+  jaeger:
+    enabled: ${JAEGER_ENABLED}
+    sampler:
+      probability: ${JAEGER_PROBABILITY}
+    sender:
+      agentHost: ${JAEGER_AGENT_HOST}
+      agentPort: ${JAEGER_AGENT_PORT}
+rabbitmq:
+  uri: amqp://rabbitmq:5672
+---
+credentials:
+  users:
+    user: pass
+  roles:
+    user: ADMIN
